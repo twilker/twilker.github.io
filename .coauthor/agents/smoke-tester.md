@@ -1,0 +1,1 @@
+- No Playwright in this project: require it from `~/.npm/_npx/*/node_modules/playwright` and pass `executablePath` of `chrome-headless-shell` under `~/.cache/ms-playwright` (do not search with `find /`, it exceeds the timeout).
