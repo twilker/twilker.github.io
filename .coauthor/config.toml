@@ -1,0 +1,41 @@
+# coauthor project configuration
+# Ruby comes from rbenv. --disable-disk-cache: a .jekyll-cache left by a Docker run belongs to root.
+
+[[harness]]
+name = "jekyll build"
+run = "PATH=\"$HOME/.rbenv/shims:$PATH\" bundle exec jekyll build --disable-disk-cache"
+
+[[harness]]
+name = "privacy languages"  # same number of headings and table rows in all four privacy policies
+run = """python3 -c "import re,sys; fs=['privacy.md','privacy-de.md','privacy-es.md','privacy-pt-br.md']; s={f:(len(re.findall(r'^#{2,3} ',t,re.M)), len(re.findall(r'^[|]',t,re.M))) for f in fs for t in [open(f,encoding='utf-8').read()]}; print(s); sys.exit(len(set(s.values()))!=1)" """
+
+[[risk]]
+paths = ["privacy*.md"]
+weight = 4
+why = "published legal text, linked from the Play Store listing"
+
+[[risk]]
+paths = ["**/Dockerfile", "**/*.Dockerfile", "docker-compose*.yml", ".github/workflows/**", "firebase.json"]
+weight = 4
+why = "CI, deployment and infrastructure"
+
+[[risk]]
+paths = ["_config.yml", "_layouts/**", "_includes/**", "Gemfile", "Gemfile.lock"]
+weight = 3
+why = "affects every page of the site"
+
+[review]
+checklist = [
+  { text = "A change to a privacy policy is made in all four language files and updates their effective date", paths = ["privacy*.md"] },
+  { text = "Every statement in a privacy policy about what the app reads, stores, deletes or sends matches the app's code, including its conditions, and no other sentence in the policy contradicts it", paths = ["privacy*.md"] },
+]
+
+[smoke]
+agent = "The built site is served at http://127.0.0.1:4010 (not the live site). Open the pages in a headless browser, follow their language links and check the rendered text and tables."
+
+[smoke.api]  # the built site for the browser smoke tests
+start = "PATH=\"$HOME/.rbenv/shims:$PATH\" bundle exec jekyll serve --disable-disk-cache --port 4010"
+ready = "http://127.0.0.1:4010/dailyflow/privacy/"
+
+[testcheck]  # no unit tests in this repository
+enabled = false
